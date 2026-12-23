@@ -54,6 +54,32 @@ class ArchiveTests(unittest.TestCase):
             self.assertEqual(record['status'], 'missing')
             self.assertNotIn('pdfUrl', record)
 
+    def test_revision_suffixed_codes_are_published_and_versioned(self):
+        index = module('index_archive').index
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            code = '2008_REV2021'
+            for version in (1, 2):
+                pdf(root / f'notes/2021/{code}/v{version}/{code}.pdf')
+            pdf(root / 'notes/2021/2009_REV2021/v1/wrong.pdf')
+            target = root / 'manifests/notes-2021.json'
+            target.parent.mkdir()
+            target.write_text(json.dumps({'revision': '2021', 'subjects': [{
+                'code': code, 'title': 'Preserved subject title', 'status': 'missing'
+            }]}))
+            index(root)
+            records = json.loads(target.read_text())['subjects']
+            self.assertEqual(len(records), 1)
+            record = records[0]
+            self.assertEqual(record['code'], code)
+            self.assertEqual(record['status'], 'published')
+            self.assertEqual(record['title'], 'Preserved subject title')
+            self.assertEqual(record['version'], 'v2')
+            self.assertTrue(record['pdfUrl'].endswith(f'/{code}/v2/{code}.pdf'))
+            before = target.read_bytes()
+            index(root)
+            self.assertEqual(target.read_bytes(), before)
+
     def test_invalid_upload_does_not_rewrite_manifests(self):
         index = module('index_archive').index
         with tempfile.TemporaryDirectory() as directory:

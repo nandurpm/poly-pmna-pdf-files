@@ -8,7 +8,7 @@ from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = "https://raw.githubusercontent.com/nandurpm/poly-pmna-pdf-files/main/"
-NOTE = re.compile(r"notes/(2021|2026)/([A-Za-z0-9]+)/v([1-9][0-9]*)/\2\.pdf", re.I)
+NOTE = re.compile(r"notes/(2021|2026)/([A-Za-z0-9]+(?:_[A-Za-z0-9]+)*)/v([1-9][0-9]*)/\2\.pdf", re.I)
 
 
 def write_json(path, data):
